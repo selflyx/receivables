@@ -1,0 +1,5 @@
+Customer,Email,DocNumber,TxnDate,DueDate,TotalAmt,Balance,CurrencyRef,Status
+Seabrook Clinic,ap@seabrook.example,HD-201,2026-10-28,2026-11-28,900,900,USD,Open
+Seabrook Clinic,ap@seabrook.example,HD-202,2026-10-22,2026-11-22,600,600,USD,Open
+Brookfield Dental,ap@brookfield.example,HD-203,2026-11-05,2026-12-05,1250,1250,USD,Open
+West Pier Practice,ap@westpier.example,HD-204,2026-10-16,2026-11-16,2050,2050,USD,Open

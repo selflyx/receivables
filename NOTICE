@@ -1,0 +1,47 @@
+Selflyx Receivables
+Copyright (c) 2026 Selflyx
+
+This distribution includes adapted logic and tests from the following
+snapshots. Original license notices are reproduced under LICENSES/.
+
+Denymbird/accounts-receivable-skills
+Commit baa270e109ed979ed67d715dbf23796a7b3c659f
+MIT, Copyright (c) 2026 Paidnice. LICENSES/Paidnice.txt.
+Original: skills/accounts-receivable/scripts/ar.py, its skill and reference
+guidance, tests/test_ar.py and tests/fixtures/sample_invoices.csv.
+Adapted in receivables/{ledger,ageing,collections,statements,money}.py,
+the WORKINGS/control-total reporting, skills/receivables/, and
+tests/test_upstream_ar.py. The invoice test fixture is reproduced.
+
+adoptai/cpa-skills
+Commit b2cc61a5dd1c28d8f1619cf0d04286f941589366
+MIT, Copyright (c) 2026 AdoptAI. LICENSES/AdoptAI.txt.
+Original: skills/cash-application/scripts/cash_apply.py and
+skills/ar-aging-tie-out/scripts/ar_aging.py. Their application, review and
+tie-out algorithms informed the adaptations in receivables/cash_application.py
+and receivables/tieout.py. Workbook tooling is optional in this package.
+
+RUSHAB3979/recon-agent
+Commit eb4249ed7621fad77f4c717ad5fa12ac242b82ef
+MIT. The original license states Copyright (c) 2026 without naming a holder.
+LICENSES/Reconciliation.txt.
+Original: src/recon/match/exceptions.py and audit.py. Formula-safe queue exports
+and SHA-256-chain patterns are adapted in receivables/checks.py,
+receivables/money.py and receivables/decisions.py.
+
+arikanatakan/finvariant
+Commit 77dd4048ecab5567047acfea067cc79cc0e816d6
+MIT, Copyright (c) 2026 Atakan Arikan. LICENSES/StatementChecks.txt.
+Original: finvariant/_result.py. The outcome and report data shape informed
+receivables/checks.py. No statement rules are copied.
+
+klameer/verified-close
+Commit 2171392700a6bbfd5f3700643d7390ce9b197d37
+Apache-2.0. LICENSES/ReviewGates.txt.
+Original reference: verified-close/skills/close-management/scripts/closecfg.py.
+The requirement for an explicit reviewer decision inspired the separately
+implemented review gate in receivables/decisions.py. No Apache code is copied.
+
+The remaining orchestration, client state, comparisons, dashboard, samples and
+packaging are Selflyx work. Local office and finance products mentioned in the
+documentation are separate providers.

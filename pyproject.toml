@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "selflyx-receivables"
+version = "0.1.0"
+description = "Offline weekly receivables review with source evidence and draft approvals"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Selflyx"}]
+dependencies = []
+
+[project.optional-dependencies]
+xlsx = ["openpyxl>=3.1"]
+
+[project.scripts]
+receivables = "receivables.cli:main"
+
+[tool.setuptools]
+packages = ["receivables"]
+license-files = ["LICENSE", "NOTICE", "LICENSES/*"]
+
+[tool.setuptools.package-data]
+receivables = ["templates/*.html", "templates/*.css", "templates/*.js"]
