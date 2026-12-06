@@ -1,4 +1,4 @@
-"""Two-file comparison, the uploadable skill and the browser bundle."""
+"""Two-file comparison and the skills."""
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
@@ -75,25 +75,29 @@ class CompareTests(unittest.TestCase):
         self.assertIn("not found", result["error"])
 
 
-class BundleTests(unittest.TestCase):
-    def test_browser_bundle_matches_source(self):
-        committed = (ROOT / "docs" / "app" / "receivables.zip").read_bytes()
-        self.assertEqual(committed, build.archive_bytes(build.web_entries()),
-                         "docs/app/receivables.zip is stale: run python tools/build.py")
+class SkillTests(unittest.TestCase):
+    def test_every_skill_is_named_after_its_folder_and_shares_the_launcher(self):
+        names = build.skill_names()
+        self.assertIn("ar-weekly-review", names)
+        launcher = (ROOT / "skills" / "ar-weekly-review" / "scripts" / "rcv.py").read_bytes()
+        for name in names:
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            self.assertTrue(text.startswith(f"---\nname: {name}\ndescription: "), name)
+            self.assertEqual((ROOT / "skills" / name / "scripts" / "rcv.py").read_bytes(), launcher, name)
 
-    def test_uploaded_skill_runs_on_its_own(self):
-        with TemporaryDirectory(prefix="receivables-skill-test-") as tmp:
-            archive = Path(tmp) / "skill.zip"
-            archive.write_bytes(build.archive_bytes(build.skill_entries()))
-            zipfile.ZipFile(archive).extractall(tmp)
-            runner = Path(tmp) / "receivables" / "scripts" / "rcv.py"
-            self.assertTrue((Path(tmp) / "receivables" / "SKILL.md").is_file())
-            completed = subprocess.run(
-                [sys.executable, "-I", str(runner), "compare", "--current", str(HARBOR / "2026-12-01.csv"),
-                 "--out", str(Path(tmp) / "out"), "--json"],
-                cwd=tmp, capture_output=True, text=True, timeout=120)
-            self.assertEqual(completed.returncode, 0, completed.stderr)
-            self.assertEqual(json.loads(completed.stdout)["mode"], "compare")
+    def test_every_uploaded_skill_runs_on_its_own(self):
+        for name in build.skill_names():
+            with self.subTest(name), TemporaryDirectory(prefix="receivables-skill-test-") as tmp:
+                archive = Path(tmp) / "skill.zip"
+                archive.write_bytes(build.archive_bytes(build.skill_entries(name)))
+                zipfile.ZipFile(archive).extractall(tmp)
+                self.assertTrue((Path(tmp) / name / "SKILL.md").is_file())
+                completed = subprocess.run(
+                    [sys.executable, "-I", str(Path(tmp) / name / "scripts" / "rcv.py"), "compare",
+                     "--current", str(HARBOR / "2026-12-01.csv"), "--out", str(Path(tmp) / "out"), "--json"],
+                    cwd=tmp, capture_output=True, text=True, timeout=120)
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                self.assertEqual(json.loads(completed.stdout)["mode"], "compare")
 
 
 if __name__ == "__main__":

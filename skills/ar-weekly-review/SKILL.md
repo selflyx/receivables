@@ -1,11 +1,11 @@
 ---
-name: receivables
-description: Weekly accounts receivable review. Compares this week's invoice export (QuickBooks Online or Xero) with last week's and reports what changed, who to call first, chase drafts for approval, ageing, DSO, cash application and AR-to-GL tie-out, with every number traced to a source row. Use for overdue invoices, collections, receivables changes, DSO or AR reconciliation.
+name: ar-weekly-review
+description: Weekly accounts receivable review. Compares this week's open-invoice export (QuickBooks Online or Xero) with last week's and reports what changed, who to call first, chase drafts for approval and checks that tie every number to the export. Use when the user shares an AR or invoice export, or asks what changed in receivables, what is newly overdue, or for the weekly AR review.
 ---
 
-# Receivables
+# AR weekly review
 
-Use this skill when the user asks about receivables, overdue or outstanding invoices, what changed since last week, who to chase, collection emails, DSO, applying deposits to invoices, or tying AR to the GL.
+The main receivables skill. One run gives what changed since last week, ageing, DSO, a call list, chase drafts and checks. Use the other `ar-` skills when the user wants only one of those.
 
 All numbers come from the script. Python 3.10+ standard library only. Nothing is sent anywhere.
 
@@ -39,9 +39,9 @@ Exit code `1` with a report means some checks failed. The report is still valid.
 
 1. Lead with what changed (newly overdue, paid, partly paid, new, missing from export) and any failed checks.
 2. Then who to call first, with the reason and score.
-3. Use only figures, currencies and dates from the JSON. Quote source file and row. Keep currencies separate. Never estimate a number the JSON does not contain.
+3. Use only figures, currencies and dates from the JSON. Quote the source row. Keep currencies separate. Never estimate a number the JSON does not contain.
 4. A missing invoice is not a payment. Say "missing from export, needs review" unless the JSON says `PAID`.
-5. Offer chase drafts from the JSON. Edit wording only with the user's permission, following the [Tone guide](references/tone-ladder.md) and [Late-fee policy](references/late-fee-policy.md). Never change amounts, dates or terms.
+5. Offer the chase drafts from the JSON. Edit wording only when the user asks. Never change amounts, dates or terms.
 
 ## Never
 

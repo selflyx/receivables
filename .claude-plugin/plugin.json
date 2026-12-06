@@ -1,7 +1,7 @@
 {
   "name": "receivables",
   "version": "0.1.0",
-  "description": "Weekly accounts receivable review: what changed since last week, who to call first, chase drafts for approval, and checks that prove every number.",
+  "description": "Eight receivables skills: weekly review, ageing and DSO, call priority, chase drafts, customer statements, cash application, AR-to-GL tie-out and export checks. A script computes every figure and ties it to the export.",
   "author": {
     "name": "Selflyx",
     "url": "https://selflyx.com"
@@ -9,5 +9,15 @@
   "homepage": "https://github.com/selflyx/receivables",
   "repository": "https://github.com/selflyx/receivables",
   "license": "MIT",
-  "keywords": ["finance", "accounts receivable", "collections", "ageing", "DSO", "cash application", "QuickBooks", "Xero"]
+  "keywords": [
+    "finance",
+    "accounts receivable",
+    "collections",
+    "ageing",
+    "DSO",
+    "cash application",
+    "reconciliation",
+    "QuickBooks",
+    "Xero"
+  ]
 }

@@ -1,103 +1,55 @@
 # Receivables
 
-Your weekly receivables in one step: what changed since last week, who to call first, and checks that prove every number.
+**Weekly receivables skills for Claude. Every number ties to your export.**
 
-![Sample data. The Receivables overview shows each client's overdue amounts, what changed and check status.](docs/screenshot.png)
+Give Claude this week's open-invoice export from QuickBooks Online or Xero. It tells you what changed since last week, who to call first, drafts the chase emails, and shows the checks behind every figure. A script does the arithmetic, so the numbers do not depend on the model. Nothing is sent anywhere.
 
-For fractional CFOs reviewing several clients and finance teams reviewing one company. It reads the open-invoice export you already get from QuickBooks Online or Xero. Every figure traces to a row in that file. Nothing is sent anywhere.
+![Sample data. The weekly review shows overdue amounts, what changed and check status for each company.](docs/screenshot.png)
 
-## Four ways to use it
+For controllers and finance teams reviewing one company, and fractional CFOs and firms reviewing several.
 
-| | Best for | What you need |
-| --- | --- | --- |
-| [In your browser](#1-in-your-browser) | Trying it in two minutes | A browser |
-| [In Claude](#2-in-claude) | Asking questions about your receivables | A Claude account |
-| [In Claude Code or Codex](#3-in-claude-code-or-codex) | A folder per client, run by your assistant | Claude Code or Codex |
-| [From a folder, every week](#use-it-every-week) | Repeatable weekly review with saved history | Python 3.10+ |
+## Install
 
-### 1. In your browser
+**Claude (claude.ai, desktop)**
 
-Open **[selflyx.github.io/receivables](https://selflyx.github.io/receivables/)**. Drop this week's export, and last week's if you have it. The report appears on the page and you can download it.
+1. Download `ar-weekly-review.zip` from the [latest release](https://github.com/selflyx/receivables/releases/latest). Add any other skill zip you want.
+2. In Claude's settings, open **Skills** and upload the zip. Code execution must be on.
 
-It runs entirely in your browser. Your files are never uploaded. Use **Try with sample data** to see a full report first.
-
-### 2. In Claude
-
-1. Download `receivables-skill.zip` from the [latest release](https://github.com/selflyx/receivables/releases/latest).
-2. In Claude, open **Settings → Capabilities → Skills** and upload the zip. Code execution must be on.
-3. Start a chat, attach this week's export and last week's, and ask: *"What changed in our receivables this week, and who should we call first?"*
-
-Claude runs the package on your files, answers from its numbers, and gives you the report as a file. It keeps chase drafts as drafts. Confirm that your Claude workspace is approved for client financial data before you share it.
-
-### 3. In Claude Code or Codex
-
-Claude Code:
+**Claude Code**
 
 ```
 /plugin marketplace add selflyx/receivables
 /plugin install receivables@selflyx
 ```
 
-Codex, or Claude Code without the plugin: copy `skills/receivables` into `.agents/skills/` (Codex) or `.claude/skills/` (Claude Code) and keep this repository next to it. Then ask, *"Run this week's receivables for the clients folder."*
+All eight skills install together.
 
-## Use it every week
+## Say to Claude
 
-Keep one folder per company. Save each week's export with its date as the file name.
+Attach this week's export, and last week's if you have it:
 
-```
-clients/
-  harbor-dental/
-    2026-11-24.csv
-    2026-12-01.csv
-  northwind-supply/
-    2026-12-01.csv
-```
+> *"What changed in our receivables this week, and who should we call first?"*
+>
+> *"Draft the chase emails for everything over 30 days."*
+>
+> *"Here are this week's deposits. Which invoices do they pay?"*
+>
+> *"Does AR tie to the GL? Here is the trial balance line."*
 
-Run one command. It compares each company with its last run, writes one dashboard for all of them, and saves the state for next week.
+Claude answers from the script's output and gives you the report, drafts and statements as files. Drafts stay drafts until a person sends them.
 
-```sh
-python -m receivables weekly --clients clients --out reports --open
-```
+## The skills
 
-To try it on the samples, replay both weeks:
-
-```sh
-python -m receivables weekly --clients samples/clients --out samples/reports --as-of 2026-11-24
-python -m receivables weekly --clients samples/clients --out samples/reports --open
-```
-
-The fictional samples contain a duplicate row and a missing due date on purpose, so two checks fail and the command returns `1`. The report is still complete.
-
-To compare two files for one company without a folder:
-
-```sh
-python -m receivables compare --previous last-week.csv --current this-week.csv --client "Harbor Dental" --out reports --open
-```
-
-### Approving drafts
-
-Chase emails and late-fee proposals stay drafts until a named reviewer decides. Decisions go into a hash-chained log in the client folder.
-
-```sh
-python -m receivables approve --clients clients --client harbor-dental --draft DRAFT_ID --by "Alex Chen"
-python -m receivables reject --clients clients --client harbor-dental --draft DRAFT_ID --by "Alex Chen" --note "Invoice is disputed"
-python -m receivables verify-log --clients clients
-```
-
-Run `weekly` again to see the decision on the dashboard. Nothing is ever sent.
-
-### Install
-
-`python -m receivables` works from this folder with no install. To install the `receivables` command, run `python -m pip install .`. For Excel inputs or Excel companion reports, use `python -m pip install ".[xlsx]"`.
-
-## What it reports
-
-1. **What changed since last week:** new, newly overdue, moved to an older bucket, partly paid, paid, still open, and missing from the export (missing is never treated as paid).
-2. **Call first:** a ranked list with the reason and score for each customer.
-3. **Drafts waiting for approval:** chase emails in a tone that matches the age of the debt, and optional late-fee proposals.
-4. **Checks:** pass or fail, with expected, actual and the source rows.
-5. **Ageing and DSO** by currency, plus printable customer statements.
-6. **Cash application** when you add a deposits file, and **AR to GL tie-out** when you add GL balances.
+| Skill | What it does |
+| --- | --- |
+| `ar-weekly-review` | What changed since last week, ageing, DSO, call list, chase drafts and checks in one report. Start here. |
+| `ar-aging-and-dso` | Ageing buckets by currency, DSO, average days to pay. |
+| `ar-call-priority` | Who to call first, with the reason and score, including broken payment promises. |
+| `ar-chase-drafts` | One chase email draft per customer, tone set by the oldest debt. Late-fee proposals from your own policy. |
+| `ar-customer-statements` | A printable statement of account per customer. |
+| `ar-cash-application` | Matches deposits to invoices by reference, then amount. Anything unclear stays unapplied for review. |
+| `ar-gl-tie-out` | Ties the AR control account to the ageing, per currency, to the cent. |
+| `ar-export-check` | Duplicates, missing due dates, credits and totals that do not tie, before anyone relies on the export. |
 
 ## What it checks
 
@@ -110,19 +62,33 @@ Run `weekly` again to see the decision on the dashboard. Nothing is ever sent.
 | `GL_TIE_OUT` | Where provided, the AR control balance ties to ageing within 0.01 in each currency. |
 | `DEPOSITS_APPLIED` | Where provided, each deposit is allocated or its remainder sits in the open queue. |
 
+A missing invoice is never treated as paid. It is reported as missing from the export, for review.
+
 ## Files
 
-- **Invoice export:** customer, invoice number and open balance or invoice total. Add due date, issue date, currency, status and paid date when you have them. Column names from QuickBooks Online and Xero are recognised. See [Exporting receivables](CONNECTORS.md).
-- **`client.toml` (optional):** `display_name = "Harbor Dental"`, `currency = "USD"`, `reviewer = "Alex Chen"`.
-- **`promises.json` (optional):** payment promises, used in call ranking.
-- **`deposits-YYYY-MM-DD.csv` (optional):** `date,payer,amount,reference`.
-- **`gl-ar-YYYY-MM-DD.csv` (optional):** `account,balance` for the AR control accounts.
+- **Invoice export:** customer, invoice number and open balance or invoice total. Add due date, issue date, currency, status and paid date when you have them. QuickBooks Online and Xero column names are recognised. See [Exporting receivables](CONNECTORS.md).
+- **Deposits (optional):** `date,payer,amount,reference`.
+- **GL AR balances (optional):** `account,balance` for the AR control accounts.
 
-The rules behind each change type and total are in [How it works](docs/how-it-works.md). Single-company commands (`aging`, `dso`, `priority`, `briefs`, `statement`, `latefee`, `exceptions`) are listed with `python -m receivables --help`.
+Try it on the fictional companies in [`samples/clients`](samples/clients). Northwind Supply has a duplicate row and a missing due date on purpose, so two checks fail.
+
+## Every week, from a folder
+
+Keep one folder per company and save each week's export as `YYYY-MM-DD.csv`. One command compares every company with its last run, writes one report and saves the state for next week. Python 3.10+, no install.
+
+```sh
+python -m receivables weekly --clients clients --out reports --open
+```
+
+Chase drafts and late-fee proposals stay drafts until a named reviewer runs `approve` or `reject`. Decisions go into a hash-chained log in the client folder. `python -m receivables --help` lists every command. The rules behind each figure are in [How it works](docs/how-it-works.md).
+
+## Review a skill
+
+If you run receivables for a living, read a skill and tell us what is wrong with it. Open an [issue](https://github.com/selflyx/receivables/issues). Practitioners who review a skill are named here with their permission.
 
 ## Your data stays with you
 
-The package reads local files and writes local reports. It has no network code, sends no email and posts nothing to your ledger. The browser version runs the same code inside your browser. The hash-chained decision log detects edits to recorded decisions. It is not an identity system.
+The scripts read local files and write local reports. They have no network code, send no email and post nothing to your ledger. In Claude, files stay in Claude's sandbox. Confirm that your workspace is approved for client financial data before you use it.
 
 Run the tests with `python -m unittest discover tests`.
 

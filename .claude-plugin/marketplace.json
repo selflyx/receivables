@@ -11,7 +11,7 @@
     {
       "name": "receivables",
       "source": "./",
-      "description": "Weekly accounts receivable review with change tracking, call priorities, approval-gated chase drafts and source-traced checks.",
+      "description": "Weekly receivables skills for finance teams: what changed, who to call first, chase drafts, statements, cash application and AR-to-GL tie-out, every number tied to the export.",
       "category": "finance"
     }
   ]

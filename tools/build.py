@@ -1,17 +1,18 @@
-"""Build the browser bundle (docs/app/receivables.zip) and the uploadable skill (dist/receivables-skill.zip).
+"""Build one uploadable zip per skill (dist/<skill>.zip) for Claude.ai.
 
 Run from the repository root:  python tools/build.py
-Both archives are deterministic, so tests can check that the committed browser bundle matches the source.
+Each zip holds the skill folder plus a copy of the receivables package and licences, so it runs on its own.
+The zips are deterministic and are release assets, not committed.
 """
 from __future__ import annotations
 
+import io
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WEB_BUNDLE = ROOT / "docs" / "app" / "receivables.zip"
-SKILL_BUNDLE = ROOT / "dist" / "receivables-skill.zip"
+DIST = ROOT / "dist"
 SKIP_PARTS = {"__pycache__", "state", "reports"}
 
 
@@ -24,30 +25,22 @@ def _files(base: Path, patterns: tuple[str, ...]) -> list[Path]:
     return sorted(found)
 
 
-def _package() -> list[Path]:
-    return _files(ROOT / "receivables", ("*.py", "templates/*"))
+def skill_names() -> list[str]:
+    return sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
 
 
-def web_entries() -> list[tuple[str, bytes]]:
-    entries = [(p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in _package()]
-    samples = _files(ROOT / "samples" / "clients", ("*/*.csv", "*/*.toml", "*/*.json"))
-    entries += [(p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in samples]
-    return entries
-
-
-def skill_entries() -> list[tuple[str, bytes]]:
-    skill = ROOT / "skills" / "receivables"
-    entries = [("receivables/" + p.relative_to(skill).as_posix(), p.read_bytes())
+def skill_entries(name: str) -> list[tuple[str, bytes]]:
+    skill = ROOT / "skills" / name
+    entries = [(f"{name}/" + p.relative_to(skill).as_posix(), p.read_bytes())
                for p in _files(skill, ("SKILL.md", "references/*.md", "scripts/*.py"))]
-    entries += [("receivables/scripts/" + p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in _package()]
-    entries += [("receivables/" + name, (ROOT / name).read_bytes()) for name in ("LICENSE", "NOTICE")]
-    entries += [("receivables/LICENSES/" + p.name, p.read_bytes()) for p in _files(ROOT / "LICENSES", ("*.txt",))]
+    package = _files(ROOT / "receivables", ("*.py", "templates/*"))
+    entries += [(f"{name}/scripts/" + p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in package]
+    entries += [(f"{name}/" + doc, (ROOT / doc).read_bytes()) for doc in ("LICENSE", "NOTICE")]
+    entries += [(f"{name}/LICENSES/" + p.name, p.read_bytes()) for p in _files(ROOT / "LICENSES", ("*.txt",))]
     return entries
 
 
 def archive_bytes(entries: list[tuple[str, bytes]]) -> bytes:
-    import io
-
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, data in sorted(entries):
@@ -59,10 +52,13 @@ def archive_bytes(entries: list[tuple[str, bytes]]) -> bytes:
 
 
 def main() -> int:
-    for path, entries in ((WEB_BUNDLE, web_entries()), (SKILL_BUNDLE, skill_entries())):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(archive_bytes(entries))
-        print(f"{path.relative_to(ROOT)}  {len(entries)} files")
+    DIST.mkdir(exist_ok=True)
+    for old in DIST.glob("*.zip"):
+        old.unlink()
+    for name in skill_names():
+        entries = skill_entries(name)
+        (DIST / f"{name}.zip").write_bytes(archive_bytes(entries))
+        print(f"dist/{name}.zip  {len(entries)} files")
     return 0
 
 
