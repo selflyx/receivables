@@ -81,6 +81,20 @@ def _parser() -> argparse.ArgumentParser:
     weekly.add_argument("--xlsx", action="store_true", help="write XLSX companion reports using the optional extra")
     _fee_flags(weekly, weekly=True)
     _json_flag(weekly)
+    compare = sub.add_parser("compare", help="compare last week's and this week's export for one company")
+    compare.add_argument("--current", required=True, type=Path, help="this week's invoice export")
+    compare.add_argument("--previous", type=Path, help="last week's invoice export")
+    compare.add_argument("--current-date", type=_date, help="date of the current export (default: from file name, else today)")
+    compare.add_argument("--previous-date", type=_date, help="date of the previous export (default: from file name, else 7 days earlier)")
+    compare.add_argument("--deposits", type=Path, help="optional deposits file for cash application")
+    compare.add_argument("--gl", type=Path, help="optional GL AR balances for the tie-out")
+    compare.add_argument("--client", default="Company", help="company name shown in the report")
+    compare.add_argument("--currency", help="default currency for rows with no currency")
+    compare.add_argument("--out", required=True, type=Path)
+    compare.add_argument("--open", action="store_true", dest="open_report", help="open the local HTML report")
+    compare.add_argument("--xlsx", action="store_true", help="write XLSX companion reports using the optional extra")
+    _fee_flags(compare, weekly=True)
+    _json_flag(compare)
     for command in ("status", "verify-log"):
         child = sub.add_parser(command)
         child.add_argument("--clients", type=Path, required=True)
@@ -306,6 +320,67 @@ def _weekly(args) -> tuple[dict, int]:
     return run, int(not run["ok"])
 
 
+def _file_date(path: Path, given: date | None, fallback: date) -> date:
+    if given:
+        return given
+    match = state.EXPORT_RE.fullmatch(path.name)
+    return date.fromisoformat(match.group(1)) if match else fallback
+
+
+def _compare(args) -> tuple[dict, int]:
+    import re
+    import shutil
+    import tempfile
+    from datetime import timedelta
+
+    files = [args.current, args.previous, args.deposits, args.gl]
+    for path in filter(None, files):
+        if not path.is_file():
+            raise ValueError(f"File not found: {path}")
+    for path in filter(None, (args.current, args.previous)):
+        if path.suffix.lower() not in {".csv", ".json", ".xlsx"}:
+            raise ValueError(f"{path.name}: invoice exports must be .csv, .json or .xlsx")
+    for path in filter(None, (args.deposits, args.gl)):
+        if path.suffix.lower() not in {".csv", ".xlsx"}:
+            raise ValueError(f"{path.name}: companion files must be .csv or .xlsx")
+    current_day = _file_date(args.current, args.current_date, date.today())
+    previous_day = (_file_date(args.previous, args.previous_date, current_day - timedelta(days=7))
+                    if args.previous else None)
+    if previous_day and previous_day >= current_day:
+        raise ValueError("The previous export must be dated before the current export")
+    name = args.client.strip() or "Company"
+    folder = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "company"
+    currency = _default_snapshot_currency(args.currency)
+
+    workspace = Path(tempfile.mkdtemp(prefix="receivables-compare-"))
+    try:
+        root = workspace / "clients"
+        client_dir = root / folder
+        client_dir.mkdir(parents=True)
+        settings = 'display_name = "' + name.replace("\\", "\\\\").replace('"', '\\"') + '"\n'
+        if currency:
+            settings += f'currency = "{currency}"\n'
+        (client_dir / "client.toml").write_text(settings, encoding="utf-8")
+        shutil.copyfile(args.current, client_dir / f"{current_day.isoformat()}{args.current.suffix.lower()}")
+        if args.previous:
+            shutil.copyfile(args.previous, client_dir / f"{previous_day.isoformat()}{args.previous.suffix.lower()}")
+        if args.deposits:
+            shutil.copyfile(args.deposits, client_dir / f"deposits-{current_day.isoformat()}{args.deposits.suffix.lower()}")
+        if args.gl:
+            shutil.copyfile(args.gl, client_dir / f"gl-ar-{current_day.isoformat()}{args.gl.suffix.lower()}")
+        run_args = argparse.Namespace(**vars(args))
+        run_args.clients = root
+        if previous_day:
+            run_args.as_of, run_args.open_report = previous_day, False
+            _weekly(run_args)
+        run_args.as_of, run_args.open_report = current_day, args.open_report
+        result, status = _weekly(run_args)
+    finally:
+        shutil.rmtree(workspace, ignore_errors=True)
+    result["mode"] = "compare"
+    return result, status
+
+
 def _register(root: Path, name: str, snapshot: dict, drafts: list[dict]) -> list[dict]:
     with state.workspace_lock(root):
         client = state.get_client(root, name)
@@ -386,7 +461,7 @@ def _decision(args) -> tuple[dict, int]:
 
 
 def _display(command: str, result: dict) -> None:
-    if command == "weekly":
+    if command in {"weekly", "compare"}:
         print(result["report"])
         for client in result["clients"]:
             failed = _failed(client["checks"])
@@ -412,7 +487,7 @@ def _display(command: str, result: dict) -> None:
 
 def main(argv=None) -> int:
     args = _parser().parse_args(argv)
-    operations = {"weekly": _weekly, "status": _status, "verify-log": _verify,
+    operations = {"weekly": _weekly, "compare": _compare, "status": _status, "verify-log": _verify,
                   "approve": _decision, "reject": _decision}
     try:
         result, status = operations.get(args.command, _power)(args)

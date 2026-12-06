@@ -1,0 +1,18 @@
+{
+  "name": "selflyx",
+  "owner": {
+    "name": "Selflyx",
+    "url": "https://selflyx.com"
+  },
+  "metadata": {
+    "description": "Finance tools from Selflyx, applied AI engineering for accounting and finance."
+  },
+  "plugins": [
+    {
+      "name": "receivables",
+      "source": "./",
+      "description": "Weekly accounts receivable review with change tracking, call priorities, approval-gated chase drafts and source-traced checks.",
+      "category": "finance"
+    }
+  ]
+}
