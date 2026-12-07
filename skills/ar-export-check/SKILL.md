@@ -1,6 +1,6 @@
 ---
 name: ar-export-check
-description: Checks an invoice export before anyone relies on it: duplicates, missing due dates, credits, missing currency, totals that do not tie. Use when the user shares a new QuickBooks Online or Xero receivables export, asks if an export is clean or complete, or when another AR result looks wrong.
+description: Checks an AR export for duplicates, missing due dates, credits and totals that do not tie. Use on a new QuickBooks or Xero export or when an AR result looks wrong.
 ---
 
 # AR export check

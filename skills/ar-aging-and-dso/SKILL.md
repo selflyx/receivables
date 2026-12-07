@@ -1,6 +1,6 @@
 ---
 name: ar-aging-and-dso
-description: Ages open receivables into current, 1-30, 31-60, 61-90 and 90+ day buckets by currency, and calculates DSO, average days to pay and days late. Use when the user asks for an AR ageing, aged receivables, overdue share, DSO or how fast customers pay, from a QuickBooks Online or Xero invoice export.
+description: AR ageing buckets by currency, DSO and days to pay from a QuickBooks or Xero invoice export. Use for aged receivables, overdue share or DSO.
 ---
 
 # AR ageing and DSO

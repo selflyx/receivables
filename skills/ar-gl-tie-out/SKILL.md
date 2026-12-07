@@ -1,6 +1,6 @@
 ---
 name: ar-gl-tie-out
-description: Ties the AR control balance in the general ledger to the open-invoice ageing, per currency, to the cent, and lists the difference with source rows. Use when the user asks to reconcile AR to the GL, tie out the subledger, or explain why AR and the balance sheet do not agree.
+description: Ties the GL AR control balance to the invoice ageing per currency, to the cent, with source rows. Use to reconcile AR to the GL or explain a difference.
 ---
 
 # AR to GL tie-out

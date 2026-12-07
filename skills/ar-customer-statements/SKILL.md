@@ -1,6 +1,6 @@
 ---
 name: ar-customer-statements
-description: Builds a printable statement of account per customer, with open invoices, credits, running balance and ageing, from a QuickBooks Online or Xero invoice export. Use when the user asks for customer statements, a statement of account, or what a customer owes.
+description: Builds a printable statement of account per customer with open invoices, credits and ageing. Use when asked for customer statements or what a customer owes.
 ---
 
 # AR customer statements

@@ -1,6 +1,6 @@
 ---
 name: ar-cash-application
-description: Matches received deposits to open invoices by invoice reference, then by exact amount, and leaves anything unclear in an unapplied queue for review. Use when the user has a bank deposits or remittance list and asks which invoices were paid, to apply cash, or to match receipts to invoices.
+description: Matches deposits to open invoices by reference, then amount, leaving unclear items for review. Use when asked which invoices a payment or deposit list pays.
 ---
 
 # AR cash application

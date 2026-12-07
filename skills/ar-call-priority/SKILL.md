@@ -1,6 +1,6 @@
 ---
 name: ar-call-priority
-description: Ranks overdue customers into a call list by amount, age, payment history and broken payment promises, with the reason and score for each. Use when the user asks who to call or chase first, for a collections worklist, or which overdue customers matter most this week.
+description: Ranks overdue customers into a call list by amount, age, payment history and broken promises, with reasons. Use when asked who to chase or call first.
 ---
 
 # AR call priority

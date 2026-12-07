@@ -1,6 +1,6 @@
 ---
 name: ar-chase-drafts
-description: Writes one collection email draft per overdue customer, in a tone set by the age of the oldest invoice, and optional late-fee proposals from the user's own policy. Drafts only, for a person to review and send. Use when the user asks for chase emails, dunning letters, payment reminders or late-fee calculations.
+description: Drafts one collection email per overdue customer, tone set by debt age, plus late-fee proposals from the user's policy. Drafts only. Use for chase emails or reminders.
 ---
 
 # AR chase drafts

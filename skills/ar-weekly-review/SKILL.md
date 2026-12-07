@@ -1,6 +1,6 @@
 ---
 name: ar-weekly-review
-description: Weekly accounts receivable review. Compares this week's open-invoice export (QuickBooks Online or Xero) with last week's and reports what changed, who to call first, chase drafts for approval and checks that tie every number to the export. Use when the user shares an AR or invoice export, or asks what changed in receivables, what is newly overdue, or for the weekly AR review.
+description: Weekly AR review from QuickBooks or Xero exports. Shows what changed since last week, who to call first, chase drafts and checks tied to the export. Use for any AR or overdue invoice question.
 ---
 
 # AR weekly review
