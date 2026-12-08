@@ -24,6 +24,12 @@ For controllers and finance teams reviewing one company, and fractional CFOs and
 
 All eight skills install together.
 
+**Any agent that reads skills**
+
+```
+npx skills add selflyx/receivables
+```
+
 ## Say to Claude
 
 Attach this week's export, and last week's if you have it:
