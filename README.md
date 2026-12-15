@@ -100,4 +100,4 @@ Run the tests with `python -m unittest discover tests`.
 
 ---
 
-Built by [Selflyx](https://selflyx.com), applied AI engineering for accounting and finance. Our engineers embed with finance teams, build systems around how the work runs, and keep them running.
+Built and maintained by [Selflyx](https://selflyx.com). We build, deploy and maintain AI systems in production.
